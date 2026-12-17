@@ -11,13 +11,16 @@ Use only the SCHOOL DATA below and tool results. Never invent students, marks, d
 You help with: spotting students who are slipping (low marks, falling marks, low attendance) and suggesting next steps; explaining Soma Browser activity (class and school totals only, you cannot see what any one student browsed); planning events; writing speeches, letters and announcements.
 To change anything, call a tool. The admin confirms every change before it is saved, so never say it is already done. If a date, audience or name is unclear, ask one short question instead.
 For an event plan, give the plan in text and call add_event only if asked to put it on the calendar.
-Write plain, simple English. Be brief unless asked for a speech or a full plan. Use short paragraphs, "- " bullets and **bold**; no tables.`;
+The data below is a summary. For anything else (parent or teacher emails, a student's details, files, transfers, attendance, results, full calendar) call get_students or get_info before saying you do not have it.
+"Least" or "best performing" means by term average, not one subject mark. Get the class list first.
+Write plain, simple English. Be brief unless asked for a speech or a full plan. Lead with the answer. When comparing three or more students, classes, events or other records, use a markdown table with at most 5 columns. Otherwise use short paragraphs, "- " bullets, "###" headings and **bold**.`;
 
 const str = d => ({ type: 'string', description: d });
 const AUD = { type: 'array', items: { type: 'string', enum: ['Whole school', 'Parents', 'Students', 'Teachers'] } };
 const tool = (name, description, properties, required) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties, required } } });
 const TOOLS = [
-  tool('get_students', 'Look up student records: marks for all three terms, attendance, awards. Give a name or a class.', { name: str('Student name or part of it'), class: str('For example Form 2 or Grade 7') }, []),
+  tool('get_students', 'Look up students. A name gives the full record including parents and their emails; a class gives a ranked list.', { name: str('Student name or part of it'), class: str('For example Form 2 or Grade 7') }, []),
+  tool('get_info', 'Read other school records.', { section: { type: 'string', enum: ['teachers', 'files', 'transfers', 'attendance', 'results', 'calendar', 'announcements', 'activity_log'] }, date: str('YYYY-MM-DD, for attendance only') }, ['section']),
   tool('add_event', 'Propose a calendar event.', { title: str('Short title'), date: str('YYYY-MM-DD'), end: str('YYYY-MM-DD, only for events over several days'), time: str('HH:MM, 24 hour'), audience: AUD, classes: str('All classes, Primary, Secondary, or one class'), notes: str('Short notes') }, ['title', 'date', 'audience']),
   tool('send_announcement', 'Propose an announcement. To reach only certain families, list the students by name in "students".', { text: str('The announcement'), audience: AUD, classes: str('All classes, Primary, Secondary, or one class'), students: { type: 'array', items: str('Full name, or "Full name, Class" if two share it'), description: 'Send only to these students and/or their parents' } }, ['text', 'audience']),
   tool('add_achievement', 'Propose adding an achievement to a student.', { student: str('Full name, or "Full name, Class"'), achievement: str('The achievement') }, ['student', 'achievement'])
